@@ -69,4 +69,4 @@ None.
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-02 |Implement getDefaultAddress with tests | --- | Sonn Ivan Añes |
+| 2026-12-02 | Implement getDefaultAddress with tests | #38 | Sonn Ivan Añes |
