@@ -38,7 +38,7 @@ Registration, login/logout, password reset, roles (customer/admin), profile, and
 | --- | --- | --- | --- |
 | `find` | `int $id` | `?User` | Done |
 | `currentUser` | — | `?User` | Done |
-| `getDefaultAddress` | `int $userId` | `?Address` | **To do** (returns null) |
+| `getDefaultAddress` | `int $userId` | `?Address` | Done |
 
 ## Events
 - Fires: none
@@ -69,3 +69,4 @@ None.
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-02 | Implement getDefaultAddress with tests | #38 | Sonn Ivan Añes |
