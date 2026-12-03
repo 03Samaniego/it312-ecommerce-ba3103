@@ -39,6 +39,50 @@ class AddressController extends Controller
         return redirect()->route('addresses.index')->with('success', 'Address added.');
     }
 
+        public function edit(Request $request, Address $address)
+    {
+        $this->ownOrFail($request, $address);
+
+        return view('users::addresses.edit', compact('address'));
+    }
+
+    public function update(Request $request, Address $address)
+    {
+        $this->ownOrFail($request, $address);
+
+        $data = $request->validate($this->rules());
+        $makeDefault = $request->boolean('is_default') || $address->is_default;
+
+        DB::transaction(function () use ($request, $address, $data, $makeDefault) {
+            if ($makeDefault) {
+                $request->user()->addresses()->update(['is_default' => false]);
+            }
+
+            $address->update($data + ['is_default' => $makeDefault]);
+        });
+
+        return redirect()->route('addresses.index')->with('success', 'Address updated.');
+    }
+
+    public function destroy(Request $request, Address $address)
+    {
+        $this->ownOrFail($request, $address);
+
+        $wasDefault = $address->is_default;
+        $address->delete();
+
+        if ($wasDefault) {
+            $request->user()->addresses()->latest('id')->first()?->update(['is_default' => true]);
+        }
+
+        return redirect()->route('addresses.index')->with('success', 'Address deleted.');
+    }
+
+    private function ownOrFail(Request $request, Address $address): void
+    {
+        abort_unless($address->user_id === $request->user()->id, 404);
+    }
+
     private function rules(): array
     {
         return [
