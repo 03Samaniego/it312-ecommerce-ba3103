@@ -78,4 +78,4 @@ None.
 | | Starter code from instructor | — | Instructor |
 | 2026-12-02 | Implement getDefaultAddress with tests | #38 | Sonn Ivan Añes |
 | 2026-12-03 | Address book: list, add, edit, delete, default, with tests | #39 | Sonn Ivan Añes |
-| 2026-12-03 | Forgot and reset password, with tests | TBD | Sonn Ivan Añes |
+| 2026-12-03 | Forgot and reset password, with tests | #40 | Sonn Ivan Añes |
