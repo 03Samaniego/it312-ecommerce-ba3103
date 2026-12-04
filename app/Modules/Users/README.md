@@ -77,4 +77,4 @@ None.
 | | Starter code from instructor | — | Instructor |
 | 2026-12-02 | Implement getDefaultAddress with tests | #38 | Sonn Ivan Añes |
 | 2026-12-03 | Address book: list, add, edit, delete, default, with tests | TBD | Sonn Ivan Añes |
-| 2026-12-03 | Profile page (name, email, password), with tests | TBD | Sonn Ivan Añes |
+| 2026-12-03 | Profile page (name, email, password), with tests | #41 | Sonn Ivan Añes |
