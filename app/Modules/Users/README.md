@@ -27,7 +27,7 @@ Registration, login/logout, password reset, roles (customer/admin), profile, and
 - [x] 1. Forgot password and reset password pages (table `password_reset_tokens` exists; mail goes to the log)
 - [ ] 2. Profile page: edit name, email and password
 - [x] 3. Address book: list, add, edit, delete, set one default
-- [] 4. `UserService::getDefaultAddress()` (Orders team and Shipping team need this) + feature tests for login, register and addresses
+- [ ] 4. `UserService::getDefaultAddress()` (Orders team and Shipping team need this) + feature tests for login, register and addresses
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Email verification
