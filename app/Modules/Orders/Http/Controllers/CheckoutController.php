@@ -36,7 +36,7 @@ class CheckoutController extends Controller
 
         $addresses = Address::where('user_id', $userId)
             ->orderByDesc('is_default')
-            ->latest()
+            ->latest('id')
             ->get();
 
         $defaultAddress = $users->getDefaultAddress($userId) ?? $addresses->first();
@@ -106,6 +106,14 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
 
+        foreach ($items as $item) {
+            if (! $item->product || ! $catalog->isAvailable($item->product_id, $item->quantity)) {
+                $name = $item->product?->name ?? 'One of the items in your cart';
+
+                return redirect()->route('cart.index')->with('error', "{$name} does not have enough stock available.");
+            }
+        }
+
         $voucherCode = filled($data['voucher_code'] ?? null)
             ? strtoupper(trim((string) $data['voucher_code']))
             : null;
@@ -117,14 +125,6 @@ class CheckoutController extends Controller
                 return back()
                     ->withInput()
                     ->withErrors(['voucher_code' => "Voucher code \"{$voucherCode}\" is invalid, expired, or does not meet the minimum spend."]);
-            }
-        }
-
-        foreach ($items as $item) {
-            if (! $item->product || ! $catalog->isAvailable($item->product_id, $item->quantity)) {
-                $name = $item->product?->name ?? 'One of the items in your cart';
-
-                return redirect()->route('cart.index')->with('error', "{$name} does not have enough stock available.");
             }
         }
 
