@@ -24,8 +24,8 @@ Registration, login/logout, password reset, roles (customer/admin), profile, and
 > - [x] `UserService::find()` and `currentUser()`
 
 **Your work: Must items (graded)**
-- [ ] 1. Forgot password and reset password pages (table `password_reset_tokens` exists; mail goes to the log)
-- [ ] 2. Profile page: edit name, email and password
+- [x] 1. Forgot password and reset password pages (table `password_reset_tokens` exists; mail goes to the log)
+- [x] 2. Profile page: edit name, email and password
 - [x] 3. Address book: list, add, edit, delete, set one default
 - [x] 4. `UserService::getDefaultAddress()` (Orders team and Shipping team need this) + feature tests for login, register and addresses
 
@@ -63,11 +63,16 @@ None.
 | GET/POST | `/account/addresses/create`, `/account/addresses` | `AddressController@create` / `store` | auth |
 | GET/PUT | `/account/addresses/{address}/edit`, `/account/addresses/{address}` | `AddressController@edit` / `update` | auth |
 | DELETE | `/account/addresses/{address}` | `AddressController@destroy` | auth |
+| GET/PUT | `/account` | `ProfileController@edit` / `update` | auth |
+| PUT | `/account/password` | `ProfileController@updatePassword` | auth |
+| GET/POST | `/forgot-password` | `PasswordResetController@showForgotForm` / `sendResetLink` | guest |
+| GET | `/reset-password/{token}` | `PasswordResetController@showResetForm` | guest |
+| POST | `/reset-password` | `PasswordResetController@reset` | guest |
 
 ## Setup and testing
 - Seeded accounts: `admin@shop.test` / `password`, `customer@shop.test` / `password`
 - Manual test: register a new account, log out, log in again, open `/admin` as the customer (expect 403)
-- Automated tests: `php artisan test --filter=AddressBookTest` and `--filter=UserDefaultAddressTest` and `--filter=AuthTest`
+- Automated tests: `php artisan test --filter=AddressBookTest`, `--filter=UserDefaultAddressTest`, `--filter=PasswordResetTest`, `--filter=ProfileTest` and `--filter=AuthTest`
 
 ## Changelog
 | Date | Change | PR # | Author |
@@ -75,4 +80,6 @@ None.
 | | Starter code from instructor | — | Instructor |
 | 2026-12-02 | Implement getDefaultAddress with tests | #38 | Sonn Ivan Añes |
 | 2026-12-03 | Address book: list, add, edit, delete, default, with tests | #39 | Sonn Ivan Añes |
+| 2026-12-03 | Forgot and reset password, with tests | #40 | Sonn Ivan Añes |
+| 2026-12-03 | Profile page (name, email, password), with tests | #41 | Sonn Ivan Añes |
 | 2026-12-04 | Login and register feature tests | #42 | Sonn Ivan Añes |
