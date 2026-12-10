@@ -9,7 +9,7 @@ Route::get('/products', [ProductController::class, 'index'])->name('catalog.inde
 Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('catalog.show');
 
 // TODO (Catalog team): category page
-// Route::get('/categories/{category:slug}', [ProductController::class, 'category'])->name('catalog.category');
+Route::get('/categories/{category:slug}', [ProductController::class, 'category'])->name('catalog.category');
 
 // TODO (Catalog team): admin product and category management
 // Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
