@@ -18,6 +18,8 @@ class InventoryManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected $seed = true;
+
     public function test_order_deduction_cancel_restore_and_low_stock_event(): void
     {
         Event::fake([StockLow::class]);

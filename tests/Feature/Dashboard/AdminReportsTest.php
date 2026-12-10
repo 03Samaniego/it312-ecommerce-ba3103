@@ -14,6 +14,8 @@ class AdminReportsTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected $seed = true;
+
     public function test_dashboard_and_sales_report_figures_match_orders(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
