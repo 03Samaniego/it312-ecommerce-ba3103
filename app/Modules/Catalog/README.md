@@ -32,7 +32,7 @@ Categories, product listing, product detail page, and admin product management w
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Multiple images per product
-- [ ] "Related products" on the product page
+- [x] "Related products" on the product page
 
 ## Interface provided — `App\Contracts\CatalogServiceInterface`
 | Method | Parameters | Returns | Status |
@@ -68,9 +68,13 @@ Categories, product listing, product detail page, and admin product management w
 ## Setup and testing
 - Seeded data: 4 categories, 12 products
 - Manual test: open `/products`, open a product, check price and stock
-- Automated tests:
+- Related products manual test: open `/products/abaca-placemat-set` and scroll below Reviews. Verify that Banig Table Runner and Rattan Fruit Basket appear and their cards open the matching product pages.
+- Related products behavior: up to 4 active products from the same category, excluding the current product, ordered newest first with descending ID for ties. The section is hidden when no matches exist. No new routes or tables are required.
+- Automated tests: `php artisan test tests/Feature/Catalog/RelatedProductsTest.php` (5 passed, 23 assertions).
+- Full suite on this branch: `php artisan test` (67 passed, 1 intentionally skipped integration test, 2026-12-10).
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-10 | Add Related products bonus: up to 4 active same-category products with linked cards, current product exclusion, empty-section handling, and 5 feature tests | Pending | @SheenaLei |
