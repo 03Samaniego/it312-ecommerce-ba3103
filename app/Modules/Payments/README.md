@@ -58,6 +58,15 @@ Cash on delivery and online payment through a payment gateway. This semester the
 | Method | URI | Controller@action | Middleware |
 | --- | --- | --- | --- |
 | POST | `/payments/webhook` | `WebhookController` | web (CSRF excluded) |
+| GET | `/payments/success?checkout_id=cs_...` | `PaymentReturnController` | web, auth |
+| GET | `/payments/failed?checkout_id=cs_...` | `PaymentReturnController` | web, auth |
+
+### Payment return pages
+
+Both return pages show the customer's own order and saved payment status.
+Login is required. These pages do not update payment records.
+Both routes were checked with pending payments; paid/failed integration
+testing awaits webhook processing.
 
 ## Setup and testing
 Run two servers in two terminals:
@@ -77,3 +86,4 @@ php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-10 | Add authenticated payment return pages with ownership checks | Pending | Renzon Alsaybar |
