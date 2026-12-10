@@ -16,6 +16,8 @@ class SortingTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Other test classes may seed the shared in-memory database.
+        Product::query()->delete();
         $this->category = Category::create(['name' => 'Test category', 'slug' => 'test-category']);
         $this->product('Coffee expensive', 300, '2026-01-01 12:00:00');
         $this->product('Coffee cheap', 100, '2026-01-03 12:00:00');
