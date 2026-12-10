@@ -86,4 +86,4 @@ php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-10 | Add authenticated payment return pages with ownership checks | Pending | Renzon Alsaybar |
+| 2026-12-10 | Add authenticated payment return pages with ownership checks | #56 | Renzon Alsaybar |
