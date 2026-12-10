@@ -26,7 +26,7 @@ Keyword search, filters (category, price range, rating), sorting, and pagination
 **Your work: Must items (graded)**
 - [ ] 1. Category filter
 - [ ] 2. Price range filter (min, max)
-- [ ] 3. Sorting: price low–high, high–low, newest
+- [x] 3. Sorting: price low–high, high–low, newest
 - [ ] 4. Filter inputs that keep their values, validated in `SearchController` + feature tests combining filters
 
 **Your work: Stretch items (bonus, after all Musts)**
@@ -36,7 +36,7 @@ Keyword search, filters (category, price range, rating), sorting, and pagination
 ## Interface provided — `App\Contracts\SearchServiceInterface`
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
-| `search` | `string $query, array $filters, int $perPage = 12` | `LengthAwarePaginator` of `Product` | Keyword only; filters **to do** |
+| `search` | `string $query, array $filters, int $perPage = 12` | `LengthAwarePaginator` of `Product` | Keyword + sorting done; category, price and rating filters **to do** on this branch |
 
 ## Events
 - Fires: none
@@ -58,9 +58,14 @@ None.
 
 ## Setup and testing
 - Manual test: `/search?q=coffee`
-- Automated tests:
+- Sorting manual test: open `/search`, select Price: low to high, Price: high to low, or Newest, and submit. Check product order and the retained selection.
+- Input: optional `sort` accepts `price_asc`, `price_desc`, or `newest`; missing or blank input defaults to newest. Invalid values show a validation error.
+- Pagination retains the keyword and sorting choice. Equal sort values use descending product ID as a consistent secondary order.
+- Automated tests: `php artisan test tests/Feature/Search/SortingTest.php` (7 passed, 52 assertions).
+- Full suite on this branch: `php artisan test` (69 passed, 1 intentionally skipped integration test, 2026-12-10).
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-10 | Implement Must 3: price and newest sorting, validation, retained dropdown choice, stable pagination order, and 7 feature tests | Pending | @SheenaLei |
