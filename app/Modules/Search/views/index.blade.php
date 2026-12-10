@@ -11,7 +11,7 @@
             <option value="">All categories</option>
             @foreach ($categories as $category)
                 <option value="{{ $category->id }}"
-                    @selected((string) old('category_id', $filters['category_id'] ?? '') === (string) $category->id)>
+                    @selected(is_scalar(old('category_id', $filters['category_id'] ?? '')) && (string) old('category_id', $filters['category_id'] ?? '') === (string) $category->id)>
                     {{ $category->name }}
                 </option>
             @endforeach
