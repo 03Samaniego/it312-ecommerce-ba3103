@@ -7,9 +7,13 @@
     <aside class="w-48 shrink-0">
         <h2 class="font-semibold mb-2">Categories</h2>
         <ul class="space-y-1 text-sm">
-            @foreach ($categories as $category)
-                {{-- TODO (Catalog team): link to the category page --}}
-                <li>{{ $category->name }}</li>
+            @foreach ($categories as $sidebarCategory)
+                <li>
+                    <a href="{{ route('catalog.category', $sidebarCategory) }}"
+                       class="hover:underline">
+                        {{ $sidebarCategory->name }}
+                    </a>
+                </li>
             @endforeach
         </ul>
     </aside>
