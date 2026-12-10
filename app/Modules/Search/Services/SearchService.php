@@ -19,7 +19,9 @@ class SearchService implements SearchServiceInterface
             });
         }
 
-        // TODO (Search team): category_id filter
+        if (!empty($filters['category_id'])) {
+            $products->where('category_id', $filters['category_id']);
+        }
         // TODO (Search team): min_price / max_price filter
         // TODO (Search team): min_rating filter (use ReviewServiceInterface or join reviews once Reviews team merges)
         // TODO (Search team): sort = price_asc | price_desc | newest
