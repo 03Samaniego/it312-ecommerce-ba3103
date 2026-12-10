@@ -3,9 +3,23 @@
 @section('title', 'Search')
 
 @section('content')
-<form method="GET" action="{{ route('search.index') }}" class="flex gap-2 mb-6">
+<form method="GET" action="{{ route('search.index') }}" class="flex flex-wrap items-start gap-2 mb-6">
     <input name="q" value="{{ $query }}" placeholder="Search products" class="flex-1 border rounded px-3 py-2">
-    {{-- TODO (Search team): category, price range, rating and sort inputs --}}
+    <div>
+        <label for="sort" class="sr-only">Sort products</label>
+        <select id="sort" name="sort" class="border rounded px-3 py-2">
+            @foreach (['newest' => 'Newest', 'price_asc' => 'Price: low to high', 'price_desc' => 'Price: high to low'] as $value => $label)
+                <option value="{{ $value }}"
+                    @selected(old('sort', $filters['sort'] ?? 'newest') === $value)>
+                    {{ $label }}
+                </option>
+            @endforeach
+        </select>
+        @error('sort')
+            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+        @enderror
+    </div>
+    {{-- TODO (Search team): category, price range and rating inputs --}}
     <button class="bg-gray-900 text-white rounded px-4">Search</button>
 </form>
 
