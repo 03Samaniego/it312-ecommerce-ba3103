@@ -24,7 +24,7 @@ Keyword search, filters (category, price range, rating), sorting, and pagination
 > - [x] Paginated results page
 
 **Your work: Must items (graded)**
-- [ ] 1. Category filter
+- [x] 1. Category filter
 - [ ] 2. Price range filter (min, max)
 - [ ] 3. Sorting: price low–high, high–low, newest
 - [ ] 4. Filter inputs that keep their values, validated in `SearchController` + feature tests combining filters
@@ -36,7 +36,7 @@ Keyword search, filters (category, price range, rating), sorting, and pagination
 ## Interface provided — `App\Contracts\SearchServiceInterface`
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
-| `search` | `string $query, array $filters, int $perPage = 12` | `LengthAwarePaginator` of `Product` | Keyword only; filters **to do** |
+| `search` | `string $query, array $filters, int $perPage = 12` | `LengthAwarePaginator` of `Product` | Keyword + category filter done; price, rating and sorting **to do** |
 
 ## Events
 - Fires: none
@@ -58,9 +58,13 @@ None.
 
 ## Setup and testing
 - Manual test: `/search?q=coffee`
-- Automated tests:
+- Category filter: select a category on `/search`; leave the keyword blank to list its active products, or enter a keyword to combine both conditions. All categories removes the category restriction.
+- Inputs: optional `category_id` must be an integer referencing an existing category. The dropdown retains its selection, invalid input shows a validation error, and pagination keeps the query parameters.
+- Automated tests: `php artisan test tests/Feature/Search/CategoryFilterTest.php` (6 passed, 45 assertions: active category results and retained selection, keyword combination, all categories, invalid input, pagination, no matches).
+- Full suite: `php artisan test` (68 passed, 1 intentionally skipped integration test on this branch, 2026-12-10).
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-10 | Implement Must 1: category filter query, category validation, dropdown with retained selection and errors, pagination preservation, and 6 feature tests | Pending | @SheenaLei |
