@@ -12,11 +12,13 @@ class SearchController extends Controller
     {
         $query = trim((string) $request->query('q', ''));
 
-        // TODO (Search team): validate and pass the filter inputs
-        $filters = [];
+        // TODO (Search team): validate and pass the remaining filter inputs
+        $filters = $request->validate([
+            'sort' => ['nullable', 'string', 'in:price_asc,price_desc,newest'],
+        ]);
 
         $products = $search->search($query, $filters);
 
-        return view('search::index', compact('products', 'query'));
+        return view('search::index', compact('products', 'query', 'filters'));
     }
 }
