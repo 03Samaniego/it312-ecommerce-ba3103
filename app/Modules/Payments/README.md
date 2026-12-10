@@ -88,4 +88,4 @@ Existing automated tests: 62 passed, 1 skipped, 235 assertions.
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-10 | Add webhook signature verification | Pending | RANDOLPH MENDOZA |
+| 2026-12-10 | Add webhook signature verification | #63 | RANDOLPH MENDOZA |
