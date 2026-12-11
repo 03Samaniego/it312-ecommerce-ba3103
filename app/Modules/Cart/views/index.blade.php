@@ -18,23 +18,54 @@
                 <tr class="border-b">
                     <td class="p-3">{{ $item->product->name }}</td>
                     <td class="p-3">₱{{ number_format($item->product->price, 2) }}</td>
-                    {{-- TODO (Cart team): quantity input that submits to cart.update --}}
-                    <td class="p-3">{{ $item->quantity }}</td>
-                    <td class="p-3 text-right">₱{{ number_format($item->lineTotal(), 2) }}</td>
                     <td class="p-3">
-                <form method="POST"
-                    action="{{ route('cart.remove', $item) }}"
-                    onsubmit="return confirm('Are you sure you want to remove this item?');">
-                    @csrf
-                    @method('DELETE')
+                        <form method="POST"
+                            action="{{ route('cart.update', $item) }}"
+                            class="flex items-center gap-2">
+                            @csrf
+                            @method('PATCH')
 
-                    <button type="submit"
-                            aria-label="Remove {{ $item->product->name }} from cart"
-                            class="bg-red-600 text-white rounded px-4 py-2">
-                        Remove
-                    </button>
-                </form>
-            </td>
+                            <input type="hidden" name="item_id" value="{{ $item->id }}">
+
+                            <label for="quantity-{{ $item->id }}" class="sr-only">
+                                Quantity for {{ $item->product->name }}
+                            </label>
+
+                            <input
+                                id="quantity-{{ $item->id }}"
+                                type="number"
+                                name="quantity"
+                                min="1"
+                                value="{{ (int) old('item_id') === (int) $item->id ? old('quantity', $item->quantity) : $item->quantity }}"
+                                class="w-20 border rounded px-2 py-2"
+                                required
+                            >
+
+                            <button type="submit"
+                                    class="bg-gray-900 text-white rounded px-4 py-2">
+                                Update
+                            </button>
+                         </form>
+                    </td>
+
+                    <td class="p-3 text-right">
+                        ₱{{ number_format($item->lineTotal(), 2) }}
+                    </td>
+
+                   <td class="p-3">
+    <form method="POST"
+          action="{{ route('cart.remove', $item) }}"
+          onsubmit="return confirm('Are you sure you want to remove this item?');">
+        @csrf
+        @method('DELETE')
+
+        <button type="submit"
+                aria-label="Remove {{ $item->product->name }} from cart"
+                class="bg-red-600 text-white rounded px-4 py-2">
+            Remove
+        </button>
+    </form>
+</td>
                 </tr>
             @endforeach
         </tbody>
