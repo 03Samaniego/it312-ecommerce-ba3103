@@ -561,4 +561,135 @@ class OrdersModuleTest extends TestCase
 
         $this->assertDatabaseCount('orders', 0);
     }
+
+    public function test_customer_orders_search_filters_by_exact_or_partial_order_number(): void
+    {
+        $customer = User::where('email', 'customer@shop.test')->firstOrFail();
+        $product = Product::firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add', $product), ['quantity' => 1]);
+        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
+        $firstOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add', $product), ['quantity' => 1]);
+        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
+        $secondOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+
+        $this->actingAs($customer)
+            ->get(route('orders.index', ['q' => $firstOrder->number()]))
+            ->assertOk()
+            ->assertSee($firstOrder->number())
+            ->assertDontSee($secondOrder->number());
+
+        $this->actingAs($customer)
+            ->get(route('orders.index', ['q' => (string) $secondOrder->id]))
+            ->assertOk()
+            ->assertSee($secondOrder->number())
+            ->assertDontSee($firstOrder->number());
+
+        $this->actingAs($customer)
+            ->get(route('orders.index', ['q' => 'ord-'.$secondOrder->id]))
+            ->assertOk()
+            ->assertSee($secondOrder->number())
+            ->assertDontSee($firstOrder->number());
+    }
+
+    public function test_customer_orders_search_filters_by_ordered_product_name(): void
+    {
+        $customer = User::where('email', 'customer@shop.test')->firstOrFail();
+        $barako = Product::where('name', 'Kapeng Barako 250g')->firstOrFail();
+        $arabica = Product::where('name', 'Benguet Arabica 250g')->firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add', $barako), ['quantity' => 1]);
+        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
+        $barakoOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add', $arabica), ['quantity' => 1]);
+        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
+        $arabicaOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+
+        $this->actingAs($customer)
+            ->get(route('orders.index', ['q' => 'Barako']))
+            ->assertOk()
+            ->assertSee($barakoOrder->number())
+            ->assertDontSee($arabicaOrder->number());
+
+        $this->actingAs($customer)
+            ->get(route('orders.index', ['q' => 'Arabica']))
+            ->assertOk()
+            ->assertSee($arabicaOrder->number())
+            ->assertDontSee($barakoOrder->number());
+    }
+
+    public function test_customer_orders_search_shows_empty_state_when_no_orders_match(): void
+    {
+        $customer = User::where('email', 'customer@shop.test')->firstOrFail();
+        $product = Product::firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add', $product), ['quantity' => 1]);
+        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
+        $order = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+
+        $this->actingAs($customer)
+            ->get(route('orders.index', ['q' => 'NonExistentProductXYZ']))
+            ->assertOk()
+            ->assertSee('No orders found matching "NonExistentProductXYZ"', false)
+            ->assertSee('Clear search')
+            ->assertDontSee($order->number());
+    }
+
+    public function test_customer_orders_search_never_leaks_another_users_orders(): void
+    {
+        $customer = User::where('email', 'customer@shop.test')->firstOrFail();
+        $otherCustomer = User::factory()->create(['role' => 'customer']);
+        $barako = Product::where('name', 'Kapeng Barako 250g')->firstOrFail();
+        $arabica = Product::where('name', 'Benguet Arabica 250g')->firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add', $barako), ['quantity' => 1]);
+        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
+        $customerOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+
+        $this->actingAs($otherCustomer)->post(route('cart.add', $arabica), ['quantity' => 1]);
+        $this->actingAs($otherCustomer)->post(route('checkout.store'), ['payment_method' => 'cod']);
+        $otherOrder = Order::where('user_id', $otherCustomer->id)->latest('id')->firstOrFail();
+
+        $this->actingAs($customer)
+            ->get(route('orders.index', ['q' => $otherOrder->number()]))
+            ->assertOk()
+            ->assertDontSee($otherOrder->number())
+            ->assertDontSee($customerOrder->number());
+
+        $this->actingAs($customer)
+            ->get(route('orders.index', ['q' => 'Arabica']))
+            ->assertOk()
+            ->assertDontSee($otherOrder->number())
+            ->assertDontSee($customerOrder->number());
+    }
+
+    public function test_customer_orders_search_with_empty_or_whitespace_query_lists_all_orders(): void
+    {
+        $customer = User::where('email', 'customer@shop.test')->firstOrFail();
+        $barako = Product::where('name', 'Kapeng Barako 250g')->firstOrFail();
+        $arabica = Product::where('name', 'Benguet Arabica 250g')->firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add', $barako), ['quantity' => 1]);
+        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
+        $firstOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+
+        $this->actingAs($customer)->post(route('cart.add', $arabica), ['quantity' => 1]);
+        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
+        $secondOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+
+        $this->actingAs($customer)
+            ->get(route('orders.index', ['q' => '']))
+            ->assertOk()
+            ->assertSee($firstOrder->number())
+            ->assertSee($secondOrder->number());
+
+        $this->actingAs($customer)
+            ->get(route('orders.index', ['q' => '   ']))
+            ->assertOk()
+            ->assertSee($firstOrder->number())
+            ->assertSee($secondOrder->number());
+    }
 }

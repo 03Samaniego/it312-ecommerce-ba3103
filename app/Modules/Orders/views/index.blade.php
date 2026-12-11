@@ -4,22 +4,45 @@
 
 @section('content')
 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-<<<<<<< HEAD
     <div>
         <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">My orders</h1>
         <p class="text-sm text-gray-500 mt-1">Track your purchases, view payment status, and manage pending orders.</p>
     </div>
 
-    <a href="{{ route('catalog.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
-        Continue shopping
-    </a>
+    <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+        <form method="GET" action="{{ route('orders.index') }}" class="flex items-center gap-2 flex-1 sm:flex-initial">
+            @if ($activeStatus)
+                <input type="hidden" name="status" value="{{ $activeStatus }}">
+            @endif
+            <input
+                type="search"
+                name="q"
+                value="{{ $search ?? '' }}"
+                placeholder="Search by order # or product..."
+                aria-label="Search orders"
+                class="flex-1 sm:w-64 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:outline-none"
+            >
+            <button type="submit" class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 transition cursor-pointer">
+                Search
+            </button>
+            @if (($search ?? '') !== '')
+                <a href="{{ route('orders.index', $activeStatus ? ['status' => $activeStatus] : []) }}" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                    Clear
+                </a>
+            @endif
+        </form>
+
+        <a href="{{ route('catalog.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+            Continue shopping
+        </a>
+    </div>
 </div>
 
 {{-- Status filter tabs --}}
 @if ($totalOrdersCount > 0)
     <div class="flex flex-wrap items-center gap-2 mb-6">
         <a
-            href="{{ route('orders.index') }}"
+            href="{{ route('orders.index', array_filter(['q' => ($search ?? '') !== '' ? $search : null])) }}"
             class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition {{ $activeStatus === null ? 'bg-gray-900 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50' }}"
         >
             <span>All</span>
@@ -32,7 +55,7 @@
                 $isActive = $activeStatus === $status;
             @endphp
             <a
-                href="{{ route('orders.index', ['status' => $status]) }}"
+                href="{{ route('orders.index', array_filter(['status' => $status, 'q' => ($search ?? '') !== '' ? $search : null])) }}"
                 class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition {{ $isActive ? 'bg-gray-900 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50' }}"
             >
                 <span>{{ $status }}</span>
@@ -50,7 +73,15 @@
             </svg>
         </div>
 
-        @if ($activeStatus)
+        @if (($search ?? '') !== '')
+            <h2 class="text-base font-semibold text-gray-900">No orders found matching "{{ $search }}"</h2>
+            <p class="text-sm text-gray-500 mt-1">
+                Try searching with a different order number (e.g., ORD-000012 or 12) or product name{{ $activeStatus ? ", or clear the \"{$activeStatus}\" status filter" : '' }}.
+            </p>
+            <a href="{{ route('orders.index') }}" class="inline-flex items-center mt-4 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
+                Clear search
+            </a>
+        @elseif ($activeStatus)
             <h2 class="text-base font-semibold text-gray-900">No {{ $activeStatus }} orders found</h2>
             <p class="text-sm text-gray-500 mt-1">You currently do not have any orders with status "{{ $activeStatus }}".</p>
             <a href="{{ route('orders.index') }}" class="inline-flex items-center mt-4 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
@@ -64,42 +95,6 @@
             </a>
         @endif
     </div>
-=======
-    <h1 class="text-2xl font-bold">My orders</h1>
-
-    <form method="GET" action="{{ route('orders.index') }}" class="flex items-center gap-2 w-full sm:w-auto">
-        <input
-            type="search"
-            name="q"
-            value="{{ $search ?? '' }}"
-            placeholder="Search by order # or product..."
-            aria-label="Search orders"
-            class="flex-1 sm:w-72 border rounded px-3 py-2 text-sm bg-white"
-        >
-        <button type="submit" class="px-4 py-2 rounded bg-gray-900 text-white text-sm font-medium hover:bg-gray-800">
-            Search
-        </button>
-        @if (($search ?? '') !== '')
-            <a href="{{ route('orders.index') }}" class="px-3 py-2 rounded border text-sm text-gray-700 hover:bg-gray-100">
-                Clear
-            </a>
-        @endif
-    </form>
-</div>
-
-@if ($orders->isEmpty())
-    @if (($search ?? '') !== '')
-        <div class="bg-white rounded shadow p-6 text-center">
-            <p class="text-gray-700 font-medium">No orders found matching "{{ $search }}".</p>
-            <p class="text-sm text-gray-500 mt-1">Try searching with a different order number (e.g., ORD-000012 or 12) or product name.</p>
-            <a href="{{ route('orders.index') }}" class="inline-block mt-4 px-4 py-2 rounded bg-gray-900 text-white text-sm font-medium hover:bg-gray-800">
-                Clear search
-            </a>
-        </div>
-    @else
-        <p>No orders yet.</p>
-    @endif
->>>>>>> 38f13b1 ([Orders] Add customer order search filter and printable receipt button)
 @else
     {{-- Mobile cards --}}
     <div class="space-y-3 md:hidden">
