@@ -38,6 +38,18 @@ class CartController extends Controller
     }
 
     // TODO (Cart team): update(Request $request, CartItem $item)  - change quantity
-    // TODO (Cart team): remove(Request $request, CartItem $item)  - delete one item
+    public function remove(Request $request, CartItem $item)
+        {
+            abort_unless(
+                (int) $item->user_id === (int) $request->user()->id,
+                403
+            );
+
+            $item->delete();
+
+            return redirect()
+                ->route('cart.index')
+                ->with('success', 'Item removed from cart.');
+        }
     // Both must check that $item->user_id is the logged-in user.
 }
