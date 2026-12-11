@@ -148,4 +148,4 @@ Run: `php artisan test --filter=PaymentWebhookTest`
 | 2026-12-11 | Add return-page feature tests and complete group account details | #56 | Renzon Alsaybar |
 | 2026-12-11 | Implement one-time webhook payment processing | #84 | MARWIN ROXAS |
 | 2026-12-11 | Add online checkout feature tests using Http::fake() | #86 | DAN MAR CHERRUBIN REYES |
-| 2026-12-11 | Add webhook processing and repeated-delivery feature tests | Pending | Jeremy Cruz |
+| 2026-12-11 | Add webhook processing and repeated-delivery feature tests | #87 | Jeremy Cruz |
