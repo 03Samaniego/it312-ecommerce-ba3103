@@ -567,29 +567,27 @@ class OrdersModuleTest extends TestCase
         $customer = User::where('email', 'customer@shop.test')->firstOrFail();
         $product = Product::firstOrFail();
 
-        $this->actingAs($customer)->post(route('cart.add', $product), ['quantity' => 1]);
-        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
-        $firstOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
-
-        $this->actingAs($customer)->post(route('cart.add', $product), ['quantity' => 1]);
-        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
-        $secondOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+        $firstOrder = $this->placeOrder($customer, $product);
+        $secondOrder = $this->placeOrder($customer, $product);
 
         $this->actingAs($customer)
             ->get(route('orders.index', ['q' => $firstOrder->number()]))
             ->assertOk()
+            ->assertViewHas('orders', fn ($orders) => $orders->pluck('id')->all() === [$firstOrder->id])
             ->assertSee($firstOrder->number())
             ->assertDontSee($secondOrder->number());
 
         $this->actingAs($customer)
             ->get(route('orders.index', ['q' => (string) $secondOrder->id]))
             ->assertOk()
+            ->assertViewHas('orders', fn ($orders) => $orders->pluck('id')->all() === [$secondOrder->id])
             ->assertSee($secondOrder->number())
             ->assertDontSee($firstOrder->number());
 
         $this->actingAs($customer)
             ->get(route('orders.index', ['q' => 'ord-'.$secondOrder->id]))
             ->assertOk()
+            ->assertViewHas('orders', fn ($orders) => $orders->pluck('id')->all() === [$secondOrder->id])
             ->assertSee($secondOrder->number())
             ->assertDontSee($firstOrder->number());
     }
@@ -600,23 +598,20 @@ class OrdersModuleTest extends TestCase
         $barako = Product::where('name', 'Kapeng Barako 250g')->firstOrFail();
         $arabica = Product::where('name', 'Benguet Arabica 250g')->firstOrFail();
 
-        $this->actingAs($customer)->post(route('cart.add', $barako), ['quantity' => 1]);
-        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
-        $barakoOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
-
-        $this->actingAs($customer)->post(route('cart.add', $arabica), ['quantity' => 1]);
-        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
-        $arabicaOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+        $barakoOrder = $this->placeOrder($customer, $barako);
+        $arabicaOrder = $this->placeOrder($customer, $arabica);
 
         $this->actingAs($customer)
             ->get(route('orders.index', ['q' => 'Barako']))
             ->assertOk()
+            ->assertViewHas('orders', fn ($orders) => $orders->pluck('id')->all() === [$barakoOrder->id])
             ->assertSee($barakoOrder->number())
             ->assertDontSee($arabicaOrder->number());
 
         $this->actingAs($customer)
             ->get(route('orders.index', ['q' => 'Arabica']))
             ->assertOk()
+            ->assertViewHas('orders', fn ($orders) => $orders->pluck('id')->all() === [$arabicaOrder->id])
             ->assertSee($arabicaOrder->number())
             ->assertDontSee($barakoOrder->number());
     }
@@ -626,13 +621,12 @@ class OrdersModuleTest extends TestCase
         $customer = User::where('email', 'customer@shop.test')->firstOrFail();
         $product = Product::firstOrFail();
 
-        $this->actingAs($customer)->post(route('cart.add', $product), ['quantity' => 1]);
-        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
-        $order = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+        $order = $this->placeOrder($customer, $product);
 
         $this->actingAs($customer)
             ->get(route('orders.index', ['q' => 'NonExistentProductXYZ']))
             ->assertOk()
+            ->assertViewHas('orders', fn ($orders) => $orders->isEmpty())
             ->assertSee('No orders found matching "NonExistentProductXYZ"', false)
             ->assertSee('Clear search')
             ->assertDontSee($order->number());
@@ -645,23 +639,22 @@ class OrdersModuleTest extends TestCase
         $barako = Product::where('name', 'Kapeng Barako 250g')->firstOrFail();
         $arabica = Product::where('name', 'Benguet Arabica 250g')->firstOrFail();
 
-        $this->actingAs($customer)->post(route('cart.add', $barako), ['quantity' => 1]);
-        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
-        $customerOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
-
-        $this->actingAs($otherCustomer)->post(route('cart.add', $arabica), ['quantity' => 1]);
-        $this->actingAs($otherCustomer)->post(route('checkout.store'), ['payment_method' => 'cod']);
-        $otherOrder = Order::where('user_id', $otherCustomer->id)->latest('id')->firstOrFail();
+        $customerOrder = $this->placeOrder($customer, $barako);
+        $otherOrder = $this->placeOrder($otherCustomer, $arabica);
 
         $this->actingAs($customer)
             ->get(route('orders.index', ['q' => $otherOrder->number()]))
             ->assertOk()
-            ->assertDontSee($otherOrder->number())
+            ->assertViewHas('orders', fn ($orders) => $orders->isEmpty())
+            ->assertSee('No orders found matching "'.$otherOrder->number().'"', false)
+            ->assertDontSee(route('orders.show', $otherOrder), false)
             ->assertDontSee($customerOrder->number());
 
         $this->actingAs($customer)
             ->get(route('orders.index', ['q' => 'Arabica']))
             ->assertOk()
+            ->assertViewHas('orders', fn ($orders) => $orders->isEmpty())
+            ->assertSee('No orders found matching "Arabica"', false)
             ->assertDontSee($otherOrder->number())
             ->assertDontSee($customerOrder->number());
     }
@@ -672,13 +665,8 @@ class OrdersModuleTest extends TestCase
         $barako = Product::where('name', 'Kapeng Barako 250g')->firstOrFail();
         $arabica = Product::where('name', 'Benguet Arabica 250g')->firstOrFail();
 
-        $this->actingAs($customer)->post(route('cart.add', $barako), ['quantity' => 1]);
-        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
-        $firstOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
-
-        $this->actingAs($customer)->post(route('cart.add', $arabica), ['quantity' => 1]);
-        $this->actingAs($customer)->post(route('checkout.store'), ['payment_method' => 'cod']);
-        $secondOrder = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+        $firstOrder = $this->placeOrder($customer, $barako);
+        $secondOrder = $this->placeOrder($customer, $arabica);
 
         $this->actingAs($customer)
             ->get(route('orders.index', ['q' => '']))
@@ -691,5 +679,15 @@ class OrdersModuleTest extends TestCase
             ->assertOk()
             ->assertSee($firstOrder->number())
             ->assertSee($secondOrder->number());
+    }
+
+    private function placeOrder(User $user, Product $product): Order
+    {
+        $this->actingAs($user)->post(route('cart.add', $product), ['quantity' => 1]);
+        $this->actingAs($user)->post(route('checkout.store'), ['payment_method' => 'cod']);
+        // Consume the checkout redirect flash so subsequent assertDontSee checks do not match it.
+        $this->actingAs($user)->get(route('orders.index'))->assertOk();
+
+        return Order::where('user_id', $user->id)->latest('id')->firstOrFail();
     }
 }
