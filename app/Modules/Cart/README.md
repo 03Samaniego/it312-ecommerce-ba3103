@@ -26,7 +26,7 @@ Shopping cart (add, update quantity, remove, subtotal) and wishlist (save for la
 - [x] 1. Stock check when adding (`CatalogServiceInterface::isAvailable`)
 - [x] 2. Update quantity, with ownership check
 - [ ] 3. Remove item, with ownership check
-- [ ] 4. Wishlist: add/remove on the product page and a wishlist page + feature tests (stock limit, another user's item gives 403)
+- [x] 4. Wishlist: add/remove on the product page and a wishlist page + feature tests (stock limit, another user's item gives 403)
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Move a wishlist item to the cart
@@ -62,12 +62,18 @@ Shopping cart (add, update quantity, remove, subtotal) and wishlist (save for la
 | GET | `/cart` | `CartController@index` | auth |
 | POST | `/cart/{product}` | `CartController@add` | auth |
 | PATCH | `/cart/items/{item}` | `CartController@update` | auth |
+| GET | `/wishlist` | `WishlistController@index` | auth |
+| POST | `/wishlist/{product}` | `WishlistController@toggle` | auth |
 
 ## Setup and testing
 - Manual test: log in as `customer@shop.test`, add two products, open `/cart`
 - Automated tests: `php artisan test tests/Feature/Cart`
 - Stock tests cover successful additions, rejection when the combined quantity exceeds stock, and acceptance when the combined quantity exactly equals stock. They also verify that cart additions do not deduct inventory.
 - Quantity tests cover successful updates, recalculated subtotals, stock limits, invalid quantities, and HTTP 403 when another customer attempts an update. Rejected updates preserve the saved quantity.
+- Wishlist tests: `php artisan test --filter=WishlistTest`
+- Seven tests cover saving, removal, product-page button state, customer isolation, guest protection, saving active out-of-stock products, and rejecting inactive products.
+- Manual checks: removal confirmation and wishlist/product-page usability at 375 px width.
+- Integration: Catalog's product page includes `cart::partials.wishlist-button`; this change requires Catalog team review.
 
 ## Changelog
 | Date | Change | PR # | Author |
@@ -75,3 +81,4 @@ Shopping cart (add, update quantity, remove, subtotal) and wishlist (save for la
 | | Starter code from instructor | — | Instructor |
 | 2026-12-11 | Add stock validation for combined cart quantities and three feature tests | #81 | @ecuz1272-tech |
 | 2026-12-11 | Add quantity update form, ownership and stock checks, and four feature tests | #81 | @ecuz1272-tech |
+| 2026-12-11 | Add wishlist page and product-page controls with seven feature tests | Pending | Jhanezza Valdez |
