@@ -39,7 +39,7 @@ class SearchService implements SearchServiceInterface
                     ->from('reviews')
                     ->where('is_approved', true)
                     ->groupBy('product_id')
-                    ->havingRaw('ROUND(AVG(rating), 1) >= ?', [$minimumRating]);
+                    ->havingRaw('ROUND(AVG(rating), 1) >= CAST(? AS DECIMAL(3, 1))', [$minimumRating]);
             });
         }
 
