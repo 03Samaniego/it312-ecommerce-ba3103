@@ -565,7 +565,8 @@ class OrdersModuleTest extends TestCase
     public function test_customer_orders_search_filters_by_exact_or_partial_order_number(): void
     {
         $customer = User::where('email', 'customer@shop.test')->firstOrFail();
-        $product = Product::firstOrFail();
+        // Use a product without digits so partial order ID query "2" does not also match "250g".
+        $product = Product::where('name', 'Barong Tagalog Polo')->firstOrFail();
 
         $firstOrder = $this->placeOrder($customer, $product);
         $secondOrder = $this->placeOrder($customer, $product);
