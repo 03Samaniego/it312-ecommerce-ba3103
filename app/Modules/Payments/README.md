@@ -135,4 +135,4 @@ Run: php artisan test --filter=OnlineCheckoutTest
 | 2026-12-10 | Add authenticated payment return pages with ownership checks | #56 | Renzon Alsaybar |
 | 2026-12-11 | Add return-page feature tests and complete group account details | #56 | Renzon Alsaybar |
 | 2026-12-11 | Implement one-time webhook payment processing | #84 | MARWIN ROXAS |
-| 2026-12-11 | Add online checkout feature tests using Http::fake() | Pending | DAN MAR CHERRUBIN REYES |
+| 2026-12-11 | Add online checkout feature tests using Http::fake() | #86 | DAN MAR CHERRUBIN REYES |
