@@ -70,6 +70,12 @@ php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9
 ### Webhook signature verification
 WebhookController checks X-Mock-Signature against the expected signature
 of the exact request body using hash_equals().
+Automated signature tests:
+Missing signature: 401 Unauthorized.
+Invalid signature: 401 Unauthorized.
+Valid signature: 200 OK, with the payload forwarded for processing.
+
+Run: php artisan test --filter=WebhookSignatureTest
 
 Manual checks:
 -Missing signature: 401 Unauthorized.
@@ -89,3 +95,4 @@ Existing automated tests: 62 passed, 1 skipped, 235 assertions.
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
 | 2026-12-10 | Add webhook signature verification | #63 | RANDOLPH MENDOZA |
+| 2026-12-11 | Add automated webhook signature tests | #63 | RANDOLPH MENDOZA |
