@@ -31,8 +31,6 @@ Keyword search, filters (category, price range, rating), sorting, pagination, an
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [x] Rating filter using Reviews team's reviews
-- [ ] Search suggestions while typing
-- [ ] Rating filter using Reviews team's reviews
 - [x] Search suggestions while typing
 
 ## Interface provided — `App\Contracts\SearchServiceInterface`
