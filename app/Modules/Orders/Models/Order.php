@@ -24,6 +24,8 @@ class Order extends Model
 
     public const STATUSES = [self::PENDING, self::PAID, self::SHIPPED, self::COMPLETED, self::CANCELLED];
 
+    public const PAYMENT_METHODS = ['cod', 'online'];
+
     /** Allowed status changes: from => [to, ...]. See the Flowcharts tab of the System Design doc. */
     public const TRANSITIONS = [
         self::PENDING => [self::PAID, self::CANCELLED],
@@ -36,6 +38,26 @@ class Order extends Model
     public function canTransitionTo(string $status): bool
     {
         return in_array($status, self::TRANSITIONS[$this->status] ?? [], true);
+    }
+
+    /** @return list<string> */
+    public function nextStatuses(): array
+    {
+        return self::TRANSITIONS[$this->status] ?? [];
+    }
+
+    public function isCancellable(): bool
+    {
+        return $this->status === self::PENDING;
+    }
+
+    public function paymentMethodLabel(): string
+    {
+        return match ($this->payment_method) {
+            'cod' => 'Cash on Delivery',
+            'online' => 'Online (GCash / Card)',
+            default => strtoupper((string) $this->payment_method),
+        };
     }
 
     protected $fillable = [
