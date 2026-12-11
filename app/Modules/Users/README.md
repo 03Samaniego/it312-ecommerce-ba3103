@@ -85,4 +85,4 @@ None.
 | 2026-12-03 | Forgot and reset password, with tests | #40 | Sonn Ivan Añes |
 | 2026-12-03 | Profile page (name, email, password), with tests | #41 | Sonn Ivan Añes |
 | 2026-12-04 | Login and register feature tests | #42 | Sonn Ivan Añes |
-| 2026-12-11 | Admin user list with role change, with tests | TBD | Sonn Ivan Añes |
+| 2026-12-11 | Admin user list with role change, with tests | #85 | Sonn Ivan Añes |
