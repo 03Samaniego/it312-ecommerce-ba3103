@@ -77,4 +77,4 @@ Shopping cart (add, update quantity, remove, subtotal) and wishlist (save for la
 | | Starter code from instructor | — | Instructor |
 | 2026-12-11 | Add stock validation for combined cart quantities and three feature tests | #81 | @ecuz1272-tech |
 | 2026-12-11 | Add quantity update form, ownership and stock checks, and four feature tests | #81 | @ecuz1272-tech |
-| 2026-12-11 | Add item removal with ownership checks, confirmation, mobile support, and four feature tests | Pending | Jahaziel Lacson |
+| 2026-12-11 | Add item removal with ownership checks, confirmation, mobile support, and four feature tests | #82 | Jahaziel Lacson |
