@@ -25,14 +25,14 @@ Categories, product listing, product detail page, and admin product management w
 > - [x] `CatalogService::getProduct()` and `isAvailable()`
 
 **Your work: Must items (graded)**
-- [ ] 1. Category page (`/categories/{slug}`) and working links in the sidebar
+- [x] 1. Category page (`/categories/{slug}`) and working links in the sidebar
 - [x] 2. Admin product list, create, edit, deactivate (`/admin/products`) with validation (price > 0, unique slug from name)
 - [x] 3. Product image upload to `storage/app/public/products`; update `Product::imageUrl()`
-- [ ] 4. Admin category create, edit, delete + feature tests for the admin pages
+- [x] 4. Admin category create, edit, delete + feature tests for the admin pages
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [x] Multiple images per product
-- [ ] "Related products" on the product page
+- [x] "Related products" on the product page
 
 ## Interface provided — `App\Contracts\CatalogServiceInterface`
 | Method | Parameters | Returns | Status |
@@ -65,6 +65,13 @@ Categories, product listing, product detail page, and admin product management w
 | --- | --- | --- | --- |
 | GET | `/products` | `ProductController@index` | — |
 | GET | `/products/{product:slug}` | `ProductController@show` | — |
+| GET | `/admin/categories` | `AdminCategoryController@index` | auth, admin |
+| GET | `/admin/categories/create` | `AdminCategoryController@create` | auth, admin |
+| POST | `/admin/categories` | `AdminCategoryController@store` | auth, admin |
+| GET | `/admin/categories/{category}/edit` | `AdminCategoryController@edit` | auth, admin |
+| PUT/PATCH | `/admin/categories/{category}` | `AdminCategoryController@update` | auth, admin |
+| DELETE | `/admin/categories/{category}` | `AdminCategoryController@destroy` | auth, admin |
+| GET | `/categories/{category:slug}` | `ProductController@category` | — |
 | GET | `/admin/products` | `AdminProductController@index` | auth, admin |
 | GET | `/admin/products/create` | `AdminProductController@create` | auth, admin |
 | POST | `/admin/products` | `AdminProductController@store` | auth, admin |
@@ -75,6 +82,19 @@ Categories, product listing, product detail page, and admin product management w
 ## Setup and testing
 - Seeded data: 4 categories, 12 products
 - Manual test: open `/products`, open a product, check price and stock
+- Related products manual test: open `/products/abaca-placemat-set` and scroll below Reviews. Verify that Banig Table Runner and Rattan Fruit Basket appear and their cards open the matching product pages.
+- Related products behavior: up to 4 active products from the same category, excluding the current product, ordered newest first with descending ID for ties. The section is hidden when no matches exist. No new routes or tables are required.
+- Automated tests: `php artisan test tests/Feature/Catalog/RelatedProductsTest.php` (5 passed, 23 assertions).
+- Historical related-products suite before integration: `php artisan test` (67 passed, 1 intentionally skipped integration test, 2026-12-10).
+- Admin category manual test: log in as `admin@shop.test`, open `/admin/categories`, create a category with an optional parent, edit its name/parent, and delete it when it has no products.
+- Validation: name required (maximum 200 characters); parent must exist and cannot be the category itself or a descendant. Slugs are generated from names, with numeric suffixes for duplicates; renaming updates the slug.
+- Deletion is blocked for categories with any products, including inactive ones. Deleting an empty parent preserves its children as top-level categories, using the existing foreign key behavior.
+- Guests are redirected to login; customers receive 403. Forms preserve valid input after validation errors. The category list is paginated at 12 rows.
+- Automated tests: `php artisan test tests/Feature/Catalog/AdminCategoryTest.php` (10 passed, 94 assertions).
+- Historical admin-category suite before integration: `php artisan test` (72 passed, 1 intentionally skipped integration test, 2026-12-10).
+- Category page manual test: click a category in the product sidebar; verify the category heading and matching products. An unknown category slug returns 404.
+- Automated tests: `php artisan test tests/Feature/Catalog/CategoryPageTest.php` (5 tests: sidebar slug links, category heading and active-product isolation, pagination, empty category, unknown slug).
+- Historical category-page suite before integration: `php artisan test` (67 passed, 1 intentionally skipped integration test on 2026-12-10).
 - Admin products: log in as `admin@shop.test`, open `/admin/products`, create a product, edit its price, deactivate it, and verify its public detail page returns 404. Reactivate it through Edit.
 - Validation: existing category required; name required (maximum 200 characters); price greater than zero with at most 2 decimal places; starting stock a non-negative integer on creation. Slugs are generated from names with numeric suffixes for duplicates and updated when a product is renamed.
 - The admin list includes active and inactive products, paginated at 12 rows. Deactivation preserves the product record. Edit never changes existing stock; Inventory owns subsequent stock changes.
@@ -92,12 +112,17 @@ Categories, product listing, product detail page, and admin product management w
 - Gallery save failures: product and gallery database changes use one transaction. If saving fails, new files are removed and existing images remain. Invalid files reject the request before any uploads are saved.
 - Gallery manual test: create or edit a product with two additional JPG/PNG files, save, and check both Edit previews and the public gallery. Add another image and verify it follows the existing images. Save without files and verify existing images remain. Try an unsupported file, a file over 2 MB, or more than 10 files and check validation.
 - Gallery tests: `php artisan test tests/Feature/Catalog/MultipleProductImagesTest.php` (10 passed, 101 assertions; includes uploads, limits, append order, retained images, access restrictions, public display, validation messages, and transaction rollback).
-- Full suite on this branch: `php artisan test` (93 passed, 1 skipped integration test, 550 assertions, 2026-12-10).
+- Historical gallery suite before integration: `php artisan test` (93 passed, 1 skipped integration test, 550 assertions, 2026-12-10).
+- Historical image-upload suite before integration: `php artisan test` (83 passed, 1 intentionally skipped integration test, 2026-12-10).
+- Historical admin-product suite before integration: `php artisan test` (73 passed, 1 intentionally skipped integration test, 2026-12-10).
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-10 | Implement Must 2: protected admin product list/create/edit/deactivate, validation, unique generated slugs, starting-stock-only creation, retained forms, pagination, and 11 feature tests | Pending | JOHN MARIE GOMEZ (@24-77400-design) |
-| 2026-12-10 | Implement Must 3: optional validated JPG/PNG uploads up to 2 MB, public-storage image URLs, create/edit inputs and preview, replacement cleanup, and 10 upload tests; builds on admin product management in PR #57 | Pending | JOHN MARIE GOMEZ (@24-77400-design) |
-| 2026-12-10 | Add multiple product images: ordered gallery table and models, validated Create/Edit uploads, previews, public gallery, transactional cleanup, and 10 feature tests; depends on PR #59 (which depends on #57) | Pending | JOHN MARIE GOMEZ (@24-77400-design) |
+| 2026-12-10 | Add multiple product images: ordered gallery table and models, validated Create/Edit uploads, previews, public gallery, transactional cleanup, and 10 feature tests; depends on PR #59 (which depends on #57) | #61 | JOHN MARIE GOMEZ (@24-77400-design) |
+| 2026-12-10 | Implement Must 3: optional validated JPG/PNG uploads up to 2 MB, public-storage image URLs, create/edit inputs and preview, replacement cleanup, and 10 upload tests; builds on admin product management in PR #57 | #59 | JOHN MARIE GOMEZ (@24-77400-design) |
+| 2026-12-10 | Add Related products bonus: up to 4 active same-category products with linked cards, current product exclusion, empty-section handling, and 5 feature tests | #55 | @SheenaLei |
+| 2026-12-10 | Implement Must 4: protected admin category list/create/edit/delete, parent validation and cycle prevention, unique generated slugs, product deletion protection, and 10 feature tests | #53 | @SheenaLei |
+| 2026-12-10 | Implement Must 1: category route and page with active products, pagination, sidebar links and selected category heading; add 5 feature tests | #48 | @SheenaLei |
+| 2026-12-10 | Implement Must 2: protected admin product list/create/edit/deactivate, validation, unique generated slugs, starting-stock-only creation, retained forms, pagination, and 11 feature tests | #57 | JOHN MARIE GOMEZ (@24-77400-design) |
