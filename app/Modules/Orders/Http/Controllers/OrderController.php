@@ -13,6 +13,7 @@ class OrderController extends Controller
 {
     public function index(Request $request)
     {
+<<<<<<< HEAD
         $userId = $request->user()->id;
         $requestedStatus = $request->query('status');
         $activeStatus = in_array($requestedStatus, Order::STATUSES, true) ? $requestedStatus : null;
@@ -28,11 +29,29 @@ class OrderController extends Controller
             ->withCount('items')
             ->with('payment')
             ->when($activeStatus, fn ($query) => $query->where('status', $activeStatus))
+=======
+        $search = trim((string) $request->query('q', ''));
+
+        $orders = Order::where('user_id', $request->user()->id)
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery->whereHas('items', fn ($itemQuery) => $itemQuery->where('product_name', 'like', "%{$search}%"));
+
+                    if (preg_match('/^(?:ord-?|#)?(\d+)$/i', $search, $matches)) {
+                        $subQuery->orWhere('id', (int) $matches[1]);
+                    }
+                });
+            })
+>>>>>>> 38f13b1 ([Orders] Add customer order search filter and printable receipt button)
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
+<<<<<<< HEAD
         return view('orders::index', compact('orders', 'statusCounts', 'totalOrdersCount', 'activeStatus'));
+=======
+        return view('orders::index', compact('orders', 'search'));
+>>>>>>> 38f13b1 ([Orders] Add customer order search filter and printable receipt button)
     }
 
     public function show(Request $request, Order $order, ShippingServiceInterface $shipping)
