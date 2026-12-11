@@ -47,7 +47,8 @@ class OrderService implements OrderServiceInterface
             ? Address::where('user_id', $userId)->find($checkout['address_id'])
             : $this->users->getDefaultAddress($userId);
 
-        $voucherCode = $checkout['voucher_code'] ?? null;
+        $rawVoucher = $checkout['voucher_code'] ?? null;
+        $voucherCode = filled($rawVoucher) ? strtoupper(trim((string) $rawVoucher)) : null;
         $subtotal = $this->cart->getSubtotal($userId);
         $discount = $this->vouchers->apply($voucherCode, $subtotal);
         $shippingFee = $this->shipping->getShippingFee($address);

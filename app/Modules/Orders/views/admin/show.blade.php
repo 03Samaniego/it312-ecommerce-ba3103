@@ -23,7 +23,7 @@
         </span>
 
         @if (count($nextStatuses) > 0)
-            <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex items-center gap-2">
+            <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex items-center gap-2" onsubmit="return this.status.value !== 'cancelled' || confirm('Cancel this order?');">
                 @csrf
                 @method('PATCH')
                 <select name="status" class="border rounded px-2 py-1.5 text-sm capitalize bg-white">

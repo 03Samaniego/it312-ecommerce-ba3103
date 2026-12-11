@@ -13,9 +13,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Order extends Model
 {
     public const PENDING = 'pending';
+
     public const PAID = 'paid';
+
     public const SHIPPED = 'shipped';
+
     public const COMPLETED = 'completed';
+
     public const CANCELLED = 'cancelled';
 
     public const STATUSES = [self::PENDING, self::PAID, self::SHIPPED, self::COMPLETED, self::CANCELLED];
