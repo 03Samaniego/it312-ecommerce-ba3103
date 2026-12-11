@@ -147,7 +147,7 @@ stateDiagram-v2
 
 ## Setup and testing
 - Manual test: add items to the cart, check out with COD, see the order in `/orders` and `/orders/{order}`, cancel a pending order, and manage statuses in `/admin/orders`
-- Automated tests: `php artisan test tests/Feature/Orders/OrdersModuleTest.php`
+- Automated tests: `php artisan test tests/Feature/Orders` (`OrdersModuleTest`, `OrderEventsContractTest`, `OrderEdgeCasesTest`, `AdminOrderFiltersTest`)
 
 ## Changelog
 | Date | Change | PR # | Author |
@@ -157,4 +157,6 @@ stateDiagram-v2
 | 2026-11-27 | Review & polish Checkout & Orders: add checkout address picker with ownership validation and `latest('id')` ordering, pre-voucher product/stock check, voucher code normalization/preview/validation, transactional status locking, status badges & progress timeline, customer order status filter & empty states, admin search/status/date filters, responsive UI refresh, and expanded `OrdersModuleTest` coverage | #37 | Jasmine Ramos (@jaesumin02) |
 | 2026-12-11 | Add edge-case feature tests for paid-order cancellation (`OrderCancelled` once + duplicate block), full admin status transition map & invalid status validation, and deactivated-product checkout guard; sync `feature/orders-tests-docs` with `develop` (65 passed, 1 skipped; `OrdersModuleTest`: 17 passed, 132 assertions) | #47 | Jasmine Ramos (@jaesumin02) |
 | 2026-12-11 | Add admin cancel confirmation guard on `/admin/orders` and `/admin/orders/{order}` status forms, normalize `voucher_code` in `OrderService::createFromCart()`, and add cross-module event and listener contract tests (`OrderEventsContractTest`) | PR #71 | Brent Alcover (@BreniAlco) |
-| 2026-12-11 | Add cross-module integration flowchart and `Order::TRANSITIONS` state diagram to module README | #74 | Laparan, Wynchele Vea D. (@Veanggg) |
+| 2026-12-11 | Add service and model edge-case feature tests (`OrderEdgeCasesTest`) for Orders | #73 | Ezra Mendoza (@ezralala) |
+| 2026-12-11 | Add `AdminOrderFiltersTest` feature tests covering admin order search by customer name/email, combined status/date filters with pagination query string persistence, empty-filter state, and 404 handling for non-existent order IDs | #76 | Laparan, Wynchele Vea D. (@Veanggg) |
+| 2026-12-11 | Add cross-module integration flowchart and `Order::TRANSITIONS` state diagram to module README, and sync Orders automated test command and changelog | #74 | Laparan, Wynchele Vea D. (@Veanggg) |
