@@ -6,7 +6,7 @@
 ## Team — Group 6
 | | |
 | --- | --- |
-| Group GitHub account | _not set yet: add it in your first PR_ |
+| Group GitHub account | [RenzonAlsaybar](https://github.com/RenzonAlsaybar) |
 | Members | 5 (names are in the class tracker) |
 
 ## Scope
@@ -80,10 +80,16 @@ php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9
 - Gateway API: `POST /v1/checkouts` with `Authorization: Bearer sk_test_mock`. Webhook body: `{"type": "checkout.paid" | "checkout.failed", "data": {id, reference, amount, status}}`, header `X-Mock-Signature` = HMAC-SHA256 of the raw body with the webhook secret.
 - The gateway dashboard at http://localhost:9000 lists every checkout and webhook it sent, and can resend a webhook (use it to test repeats).
 - Manual test: check out with "Pay online", click Pay on the gateway page, check the `payments` row and the order status.
-- Automated tests:
+- Automated tests: `php artisan test --filter=PaymentReturnTest`.
+  - Both return pages redirect guests to login and reject another customer's checkout with 404.
+  - The owner sees the saved order number, amount, reference and payment status.
+  - Pending, paid and failed records are checked on both URLs; viewing a return page does not change payment or order records.
+  - Verified on the Task 1 code with PHP 8.6.0 and an isolated SQLite test database: 10 return-page cases passed (88 assertions); full suite 72 passed, 1 skipped (323 assertions).
+  - These tests create saved payment records directly; gateway webhook processing is covered by the later tasks.
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
 | 2026-12-10 | Add authenticated payment return pages with ownership checks | #56 | Renzon Alsaybar |
+| 2026-12-11 | Add return-page feature tests and complete group account details | #56 | Renzon Alsaybar |
