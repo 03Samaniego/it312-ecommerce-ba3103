@@ -24,7 +24,7 @@ Keyword search, filters (category, price range, rating), sorting, and pagination
 > - [x] Paginated results page
 
 **Your work: Must items (graded)**
-- [ ] 1. Category filter
+- [x] 1. Category filter
 - [x] 2. Price range filter (min, max)
 - [ ] 3. Sorting: price low–high, high–low, newest
 - [ ] 4. Filter inputs that keep their values, validated in `SearchController` + feature tests combining filters
@@ -36,7 +36,7 @@ Keyword search, filters (category, price range, rating), sorting, and pagination
 ## Interface provided — `App\Contracts\SearchServiceInterface`
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
-| `search` | `string $query, array $filters, int $perPage = 12` | `LengthAwarePaginator` of `Product` | Keyword and optional min_price/max_price supported; category, rating, and sorting pending on this branch |
+| `search` | `string $query, array $filters, int $perPage = 12` | `LengthAwarePaginator` of `Product` | Keyword, category, and optional min_price/max_price supported; rating and sorting pending on this branch |
 
 The optional `min_price` and `max_price` filters apply inclusive bounds independently or together. Null or blank bounds are ignored. Results include only active products and pagination retains query parameters. The shared interface signature is unchanged.
 
@@ -66,10 +66,14 @@ None.
 - Invalid input redirects back with validation messages and submitted values retained. Existing results on the returned page correspond to its previous valid URL.
 - Validation manual test: submit minimum `500` and maximum `400`. Verify the range error and retained inputs. Valid range and reversed-range behavior were manually verified.
 - Automated price tests: `php artisan test tests/Feature/Search/PriceFilterTest.php` — 10 passed, 104 assertions. Covers inclusive and open bounds, zero and decimals, keyword name/description matching, inactive products, invalid values, retained inputs, and pagination.
-- Full suite on this branch: `php artisan test` — 72 passed, 1 skipped integration test, 339 assertions (2026-12-11). Other pending feature branches are not included.
+- Category filter: select a category on `/search`; leave the keyword blank to list its active products, or enter a keyword to combine both conditions. All categories removes the category restriction.
+- Inputs: optional `category_id` must be an integer referencing an existing category. The dropdown retains its selection, invalid input shows a validation error, and pagination keeps the query parameters.
+- Automated tests: `php artisan test tests/Feature/Search/CategoryFilterTest.php` (6 passed, 45 assertions: active category results and retained selection, keyword combination, all categories, invalid input, pagination, no matches).
+- Combined category/price branch: php artisan test — 78 passed, 1 skipped integration test, 384 assertions (2026-12-11). Sorting is not yet included.
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-11 | Implement price range filtering with inclusive optional bounds, controller validation, retained form inputs, pagination query preservation, and ten feature tests | Pending | John Kester Benitez (@JohnKesterBenitez) |
+| 2026-12-10 | Implement Must 1: category filter query, category validation, dropdown with retained selection and errors, pagination preservation, and 6 feature tests | #49 | @SheenaLei |
+| 2026-12-11 | Implement price range filtering with inclusive optional bounds, controller validation, retained form inputs, pagination query preservation, and ten feature tests | #66 | John Kester Benitez (@JohnKesterBenitez) |

@@ -18,6 +18,21 @@
         @error('q') <p class="text-sm text-red-700 mt-1">{{ $message }}</p> @enderror
     </div>
     <div>
+        <label for="category_id" class="block text-sm font-medium mb-1">Category</label>
+        <select id="category_id" name="category_id" aria-describedby="category-error"
+                @error('category_id') aria-invalid="true" @enderror
+                class="w-full border rounded px-3 py-2">
+            <option value="">All categories</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category->id }}"
+                        @selected((string) $formValue('category_id', $filters['category_id'] ?? '') === (string) $category->id)>
+                    {{ $category->name }}
+                </option>
+            @endforeach
+        </select>
+        <p id="category-error" class="text-sm text-red-700 mt-1">@error('category_id') {{ $message }} @enderror</p>
+    </div>
+    <div>
         <label for="min_price" class="block text-sm font-medium mb-1">Minimum price (PHP)</label>
         <input id="min_price" name="min_price" type="number" min="0" max="99999999.99" step="0.01"
                value="{{ $formValue('min_price', $filters['min_price'] ?? '') }}"
@@ -35,7 +50,7 @@
                class="w-full sm:w-40 border rounded px-3 py-2">
         <p id="max-price-error" class="text-sm text-red-700 mt-1">@error('max_price') {{ $message }} @enderror</p>
     </div>
-    {{-- TODO (Search team): category, rating and sort inputs --}}
+    {{-- TODO (Search team): rating and sort inputs --}}
     <button class="bg-gray-900 text-white rounded px-4 py-2">Search</button>
 </form>
 

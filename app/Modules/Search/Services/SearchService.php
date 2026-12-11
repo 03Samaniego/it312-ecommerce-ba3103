@@ -19,7 +19,10 @@ class SearchService implements SearchServiceInterface
             });
         }
 
-        // TODO (Search team): category_id filter
+        if (!empty($filters['category_id'])) {
+            $products->where('category_id', $filters['category_id']);
+        }
+
         if (isset($filters['min_price']) && $filters['min_price'] !== '') {
             $products->where('price', '>=', $filters['min_price']);
         }
