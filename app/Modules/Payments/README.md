@@ -124,4 +124,4 @@ Existing automated tests: 62 passed, 1 skipped, 235 assertions.
 | 2026-12-11 | Add automated webhook signature tests | #63 | RANDOLPH MENDOZA |
 | 2026-12-10 | Add authenticated payment return pages with ownership checks | #56 | Renzon Alsaybar |
 | 2026-12-11 | Add return-page feature tests and complete group account details | #56 | Renzon Alsaybar |
-| 2026-12-11 | Implement one-time webhook payment processing | Pending | MARWIN ROXAS |
+| 2026-12-11 | Implement one-time webhook payment processing | #84 | MARWIN ROXAS |
