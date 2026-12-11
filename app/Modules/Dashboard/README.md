@@ -37,7 +37,7 @@ The admin home page (`/admin`): sales figures, orders by status, top products, l
 ## Interface provided — `App\Contracts\ReportServiceInterface`
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
-| `salesSummary` | `?string $from, ?string $to` (Y-m-d) | `array` (total_sales, order_count, …) | Partial |
+| `salesSummary` | `?string $from, ?string $to` (Y-m-d) | `array` (total_sales, order_count, …) | Done |
 
 ## Events
 - Fires: none
@@ -69,4 +69,4 @@ None.
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-11 | Completed dashboard order summaries, sales report and CSV export, and admin navigation; feature tests passed (66 passed, 1 skipped). | TBD | @mellowchi |
+| 2026-12-11 | Completed dashboard order summaries, sales report and CSV export, and admin navigation; feature tests passed (66 passed, 1 skipped). | #60 | @mellowchi |

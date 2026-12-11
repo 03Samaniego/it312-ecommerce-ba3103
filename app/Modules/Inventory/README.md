@@ -71,4 +71,4 @@ The low-stock threshold is a setting, not a column: `config('inventory.low_stock
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-11 | Completed stock restoration, low-stock alerts, admin restocking, and feature tests; feature tests passed (66 passed, 1 skipped). | TBD | @mellowchi |
+| 2026-12-11 | Completed stock restoration, low-stock alerts, admin restocking, and feature tests; feature tests passed (66 passed, 1 skipped). | #60 | @mellowchi |
