@@ -26,7 +26,7 @@ Keyword search, filters (category, price range, rating), sorting, and pagination
 **Your work: Must items (graded)**
 - [x] 1. Category filter
 - [x] 2. Price range filter (min, max)
-- [ ] 3. Sorting: price low–high, high–low, newest
+- [x] 3. Sorting: price low–high, high–low, newest
 - [ ] 4. Filter inputs that keep their values, validated in `SearchController` + feature tests combining filters
 
 **Your work: Stretch items (bonus, after all Musts)**
@@ -36,7 +36,7 @@ Keyword search, filters (category, price range, rating), sorting, and pagination
 ## Interface provided — `App\Contracts\SearchServiceInterface`
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
-| `search` | `string $query, array $filters, int $perPage = 12` | `LengthAwarePaginator` of `Product` | Keyword, category, and optional min_price/max_price supported; rating and sorting pending on this branch |
+| `search` | `string $query, array $filters, int $perPage = 12` | `LengthAwarePaginator` of `Product` | Keyword, category, optional min_price/max_price, and sorting supported; rating pending on this branch |
 
 The optional `min_price` and `max_price` filters apply inclusive bounds independently or together. Null or blank bounds are ignored. Results include only active products and pagination retains query parameters. The shared interface signature is unchanged.
 
@@ -69,7 +69,11 @@ None.
 - Category filter: select a category on `/search`; leave the keyword blank to list its active products, or enter a keyword to combine both conditions. All categories removes the category restriction.
 - Inputs: optional `category_id` must be an integer referencing an existing category. The dropdown retains its selection, invalid input shows a validation error, and pagination keeps the query parameters.
 - Automated tests: `php artisan test tests/Feature/Search/CategoryFilterTest.php` (6 passed, 45 assertions: active category results and retained selection, keyword combination, all categories, invalid input, pagination, no matches).
-- Combined category/price branch: php artisan test — 78 passed, 1 skipped integration test, 384 assertions (2026-12-11). Sorting is not yet included.
+- Sorting manual test: open `/search`, select Price: low to high, Price: high to low, or Newest, and submit. Check product order and the retained selection.
+- Input: optional `sort` accepts `price_asc`, `price_desc`, or `newest`; missing or blank input defaults to newest. Invalid values show a validation error.
+- Pagination retains the keyword and sorting choice. Equal sort values use descending product ID as a consistent secondary order.
+- Automated tests: `php artisan test tests/Feature/Search/SortingTest.php` (7 passed, 52 assertions).
+- Combined category/price/sorting branch: php artisan test — 85 passed, 1 skipped integration test, 436 assertions (2026-12-11). Dedicated combined-filter tests are still pending.
 
 ## Changelog
 | Date | Change | PR # | Author |
@@ -77,3 +81,4 @@ None.
 | | Starter code from instructor | — | Instructor |
 | 2026-12-10 | Implement Must 1: category filter query, category validation, dropdown with retained selection and errors, pagination preservation, and 6 feature tests | #49 | @SheenaLei |
 | 2026-12-11 | Implement price range filtering with inclusive optional bounds, controller validation, retained form inputs, pagination query preservation, and ten feature tests | #66 | John Kester Benitez (@JohnKesterBenitez) |
+| 2026-12-10 | Implement Must 3: price and newest sorting, validation, retained dropdown choice, stable pagination order, and 7 feature tests | #51 | @SheenaLei |

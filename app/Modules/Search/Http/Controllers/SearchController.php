@@ -14,6 +14,7 @@ class SearchController extends Controller
         $rules = [
             'q' => ['nullable', 'string', 'max:255'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'sort' => ['nullable', 'string', 'in:price_asc,price_desc,newest'],
             'min_price' => ['nullable', 'numeric', 'min:0', 'decimal:0,2', 'max:99999999.99'],
             'max_price' => ['nullable', 'numeric', 'min:0', 'decimal:0,2', 'max:99999999.99'],
         ];
@@ -27,6 +28,7 @@ class SearchController extends Controller
         $query = trim($validated['q'] ?? '');
         $filters = [
             'category_id' => $validated['category_id'] ?? null,
+            'sort' => $validated['sort'] ?? 'newest',
             'min_price' => $validated['min_price'] ?? null,
             'max_price' => $validated['max_price'] ?? null,
         ];

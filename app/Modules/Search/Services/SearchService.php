@@ -31,8 +31,18 @@ class SearchService implements SearchServiceInterface
             $products->where('price', '<=', $filters['max_price']);
         }
         // TODO (Search team): min_rating filter (use ReviewServiceInterface or join reviews once Reviews team merges)
-        // TODO (Search team): sort = price_asc | price_desc | newest
+        switch ($filters['sort'] ?? 'newest') {
+            case 'price_asc':
+                $products->orderBy('price');
+                break;
+            case 'price_desc':
+                $products->orderByDesc('price');
+                break;
+            default:
+                $products->latest();
+                break;
+        }
 
-        return $products->latest()->paginate($perPage)->withQueryString();
+        return $products->orderByDesc('id')->paginate($perPage)->withQueryString();
     }
 }

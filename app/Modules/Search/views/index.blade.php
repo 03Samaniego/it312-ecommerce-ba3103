@@ -50,7 +50,21 @@
                class="w-full sm:w-40 border rounded px-3 py-2">
         <p id="max-price-error" class="text-sm text-red-700 mt-1">@error('max_price') {{ $message }} @enderror</p>
     </div>
-    {{-- TODO (Search team): rating and sort inputs --}}
+    <div>
+        <label for="sort" class="block text-sm font-medium mb-1">Sort products</label>
+        <select id="sort" name="sort" aria-describedby="sort-error"
+                @error('sort') aria-invalid="true" @enderror
+                class="w-full border rounded px-3 py-2">
+            @foreach (['newest' => 'Newest', 'price_asc' => 'Price: low to high', 'price_desc' => 'Price: high to low'] as $value => $label)
+                <option value="{{ $value }}"
+                        @selected($formValue('sort', $filters['sort'] ?? 'newest') === $value)>
+                    {{ $label }}
+                </option>
+            @endforeach
+        </select>
+        <p id="sort-error" class="text-sm text-red-700 mt-1">@error('sort') {{ $message }} @enderror</p>
+    </div>
+    {{-- TODO (Search team): rating input --}}
     <button class="bg-gray-900 text-white rounded px-4 py-2">Search</button>
 </form>
 
