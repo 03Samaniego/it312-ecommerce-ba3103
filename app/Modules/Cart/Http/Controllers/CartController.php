@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Cart\Models\CartItem;
 use App\Modules\Catalog\Models\Product;
 use Illuminate\Http\Request;
+use App\Contracts\CatalogServiceInterface;
 
 class CartController extends Controller
 {
@@ -20,7 +21,7 @@ class CartController extends Controller
         return view('cart::index', compact('items', 'subtotal'));
     }
 
-    public function add(Request $request, Product $product)
+   public function add(Request $request, Product $product, CatalogServiceInterface $catalog)
     {
         $data = $request->validate(['quantity' => ['required', 'integer', 'min:1']]);
 
@@ -31,7 +32,17 @@ class CartController extends Controller
             'user_id' => $request->user()->id,
             'product_id' => $product->id,
         ]);
-        $item->quantity = ($item->quantity ?? 0) + $data['quantity'];
+        $newQuantity = ($item->quantity ?? 0) + $data['quantity'];
+
+        if (! $catalog->isAvailable($product->id, $newQuantity)) {
+            return back()
+                ->withErrors([
+                    'quantity' => 'The requested quantity is unavailable. Check the available stock.',
+                ])
+                ->withInput();
+        }
+
+        $item->quantity = $newQuantity;
         $item->save();
 
         return redirect()->route('cart.index')->with('success', $product->name.' added to cart.');
