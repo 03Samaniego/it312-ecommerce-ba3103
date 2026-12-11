@@ -56,6 +56,77 @@ Checkout, order creation from the cart, customer order history and detail, cance
 | Payments team | `PaymentServiceInterface::createPayment` | Payment record / online checkout |
 | Shipping team | `ShippingServiceInterface::getShippingFee`, `getTracking` | Shipping fee and order tracking |
 
+## Integration diagrams
+
+### Cross-module service and event integration
+
+```mermaid
+flowchart TD
+    subgraph Orders["Orders Module (Group 4)"]
+        CC["CheckoutController"]
+        OC["OrderController / AdminOrderController"]
+        OS["OrderService (OrderServiceInterface)"]
+        MOP["MarkOrderPaid Listener"]
+        MOS["MarkOrderShipped Listener"]
+    end
+
+    subgraph Contracts["Cross-Module Service Contracts"]
+        Cart["CartServiceInterface"]
+        Catalog["CatalogServiceInterface"]
+        Users["UserServiceInterface"]
+        Vouchers["VoucherServiceInterface"]
+        Shipping["ShippingServiceInterface"]
+        Payments["PaymentServiceInterface"]
+    end
+
+    subgraph Events["Domain Events"]
+        EPlaced["OrderPlaced (to Inventory, Vouchers, Shipping, Notifications)"]
+        ECancelled["OrderCancelled (to Inventory, Notifications)"]
+        EPaid["PaymentConfirmed (from Payments)"]
+        EShipped["OrderShipped (from Shipping)"]
+    end
+
+    CC -->|"getItems, getSubtotal"| Cart
+    CC -->|"isAvailable"| Catalog
+    CC -->|"getDefaultAddress"| Users
+    CC -->|"apply"| Vouchers
+    CC -->|"getShippingFee"| Shipping
+    CC -->|"createFromCart"| OS
+    CC -->|"createPayment"| Payments
+
+    OC -->|"getTracking"| Shipping
+    OC -->|"updateStatus"| OS
+
+    OS -->|"getItems, getSubtotal, clear"| Cart
+    OS -->|"isAvailable"| Catalog
+    OS -->|"getDefaultAddress"| Users
+    OS -->|"apply"| Vouchers
+    OS -->|"getShippingFee"| Shipping
+
+    OS -.->|"dispatches on createFromCart"| EPlaced
+    OS -.->|"dispatches on cancelled status"| ECancelled
+
+    EPaid -.->|"handled by"| MOP
+    MOP -->|"find, updateStatus to paid"| OS
+
+    EShipped -.->|"handled by"| MOS
+    MOS -->|"find, updateStatus to shipped"| OS
+```
+
+### Allowed order status transitions (`Order::TRANSITIONS`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending : createFromCart (fires OrderPlaced)
+    pending --> paid : PaymentConfirmed (MarkOrderPaid) or Admin updateStatus
+    pending --> cancelled : Customer cancel or Admin updateStatus (fires OrderCancelled)
+    paid --> shipped : OrderShipped (MarkOrderShipped) or Admin updateStatus
+    paid --> cancelled : Admin updateStatus (fires OrderCancelled)
+    shipped --> completed : Admin updateStatus
+    completed --> [*]
+    cancelled --> [*]
+```
+
 ## Database
 | Table | Columns | Migration file |
 | --- | --- | --- |
@@ -85,3 +156,4 @@ Checkout, order creation from the cart, customer order history and detail, cance
 | 2026-11-27 | Implement Must 1–4: customer order detail (`/orders/{order}`) with items, totals, address, payment status, and `ShippingServiceInterface` tracking; customer pending order cancellation (`POST /orders/{order}/cancel`) + `OrderService::updateStatus()` transition enforcement and `OrderCancelled` event; admin order list/detail and status updates (`/admin/orders`); checkout stock re-check (`CatalogServiceInterface::isAvailable()`) and `OrdersModuleTest` feature tests | — | Brent Alcover (@BreniAlco) / Group 4 |
 | 2026-11-27 | Review & polish Checkout & Orders: add checkout address picker with ownership validation and `latest('id')` ordering, pre-voucher product/stock check, voucher code normalization/preview/validation, transactional status locking, status badges & progress timeline, customer order status filter & empty states, admin search/status/date filters, responsive UI refresh, and expanded `OrdersModuleTest` coverage | #37 | Jasmine Ramos (@jaesumin02) |
 | 2026-12-11 | Add edge-case feature tests for paid-order cancellation (`OrderCancelled` once + duplicate block), full admin status transition map & invalid status validation, and deactivated-product checkout guard; sync `feature/orders-tests-docs` with `develop` (65 passed, 1 skipped; `OrdersModuleTest`: 17 passed, 132 assertions) | #47 | Jasmine Ramos (@jaesumin02) |
+| 2026-12-11 | Add cross-module integration flowchart and `Order::TRANSITIONS` state diagram to module README | — | Laparan, Wynchele Vea D. (@Veanggg) |
