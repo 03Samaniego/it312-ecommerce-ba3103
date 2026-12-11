@@ -27,7 +27,7 @@ Keyword search, filters (category, price range, rating), sorting, and pagination
 - [x] 1. Category filter
 - [x] 2. Price range filter (min, max)
 - [x] 3. Sorting: price low–high, high–low, newest
-- [ ] 4. Filter inputs that keep their values, validated in `SearchController` + feature tests combining filters
+- [x] 4. Filter inputs that keep their values, validated in `SearchController` + feature tests combining filters
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Rating filter using Reviews team's reviews
@@ -73,7 +73,11 @@ None.
 - Input: optional `sort` accepts `price_asc`, `price_desc`, or `newest`; missing or blank input defaults to newest. Invalid values show a validation error.
 - Pagination retains the keyword and sorting choice. Equal sort values use descending product ID as a consistent secondary order.
 - Automated tests: `php artisan test tests/Feature/Search/SortingTest.php` (7 passed, 52 assertions).
-- Combined category/price/sorting branch: php artisan test — 85 passed, 1 skipped integration test, 436 assertions (2026-12-11). Dedicated combined-filter tests are still pending.
+- Combined-filter tests: `php artisan test tests/Feature/Search/CombinedFiltersTest.php` — 8 passed, 71 assertions. Covers keyword name/description matches combined with category, inclusive price bounds and each sorting mode; retained inputs after success and validation errors; simultaneous invalid inputs; pagination with all parameters and no duplicate results at equal prices; blank defaults; empty results; and safe rendering of array-shaped old input.
+- Full suite on this combined branch: `php artisan test` — 93 passed, 1 skipped integration test, 507 assertions (2026-12-11).
+- Integration dependencies: this branch includes category filtering from PR #49, sorting from PR #51, and price filtering from PR #66. Merge those PRs before this Must 4 PR. Their original commits and authors are preserved.
+- Combined manual test: select Apparel, enter keyword `bag`, minimum `400`, maximum `500`, and Price: low to high. Submit and verify Bayong Tote Bag at PHP 480, with every input retained. Submit minimum `600` with maximum `500` and verify the error and retained selections.
+- No new routes, tables, or shared contract changes are introduced for Must 4.
 
 ## Changelog
 | Date | Change | PR # | Author |
@@ -82,3 +86,4 @@ None.
 | 2026-12-10 | Implement Must 1: category filter query, category validation, dropdown with retained selection and errors, pagination preservation, and 6 feature tests | #49 | @SheenaLei |
 | 2026-12-11 | Implement price range filtering with inclusive optional bounds, controller validation, retained form inputs, pagination query preservation, and ten feature tests | #66 | John Kester Benitez (@JohnKesterBenitez) |
 | 2026-12-10 | Implement Must 3: price and newest sorting, validation, retained dropdown choice, stable pagination order, and 7 feature tests | #51 | @SheenaLei |
+| 2026-12-11 | Complete Must 4: integrate category, price, and sorting; preserve validated inputs and errors; add eight combined-filter tests; depends on PRs #49, #51, and #66 | Pending | John Kester Benitez (@JohnKesterBenitez) |
