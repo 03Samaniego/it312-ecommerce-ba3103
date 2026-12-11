@@ -27,7 +27,7 @@ Cash on delivery and online payment through a payment gateway. This semester the
 **Your work: Must items (graded)**
 - [x] 1. Return pages `/payments/success` and `/payments/failed` the gateway redirects to, showing the order number and status
 - [x] 2. Webhook signature check in `WebhookController`: reject with 401 unless `X-Mock-Signature` matches (`hash_equals`)
-- [ ] 3. `handleWebhook()`: find the payment, update it once (ignore repeats), fire `PaymentConfirmed` on success
+- [x] 3. `handleWebhook()`: find the payment, update it once (ignore repeats), fire `PaymentConfirmed` on success
 - [ ] 4. Feature tests: online checkout with `Http::fake()`, valid and invalid webhook signatures, repeated webhook
 
 **Your work: Stretch items (bonus, after all Musts)**
@@ -38,7 +38,7 @@ Cash on delivery and online payment through a payment gateway. This semester the
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
 | `createPayment` | `Order $order, string $method` (cod, online) | `Payment` | Done |
-| `handleWebhook` | `array $payload` | `void` | **Must 3** (logs only) |
+| `handleWebhook` | `array $payload` | `void` | Done — processes pending online payments once |
 
 ## Events
 - Fires: `PaymentConfirmed` (Must 3)
@@ -75,6 +75,17 @@ Run two servers in two terminals:
 php artisan serve                              # the shop, http://localhost:8000
 php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9000
 ```
+### Webhook processing
+
+- Finds online payments using `data.id` and `gateway_reference`.
+- Successful payments become paid, receive `paid_at`, and fire `PaymentConfirmed`.
+- Failed payments become failed without firing `PaymentConfirmed`.
+- Already paid or failed payments are unchanged on repeated delivery.
+- Unknown checkout references and unsupported event types are ignored.
+
+Manual checks:
+- Successful payment: payment Paid, order Paid.
+- Failed payment: payment Failed, order Pending.
 
 ### Webhook signature verification
 WebhookController checks X-Mock-Signature against the expected signature
@@ -91,6 +102,7 @@ Manual checks:
 -Invalid signature: 401 Unauthorized.
 -Valid signature: 200 OK with {"received":true}.
 
+
 Existing automated tests: 62 passed, 1 skipped, 235 assertions.
 
 - Settings are in `.env` (`PAYMENT_GATEWAY_URL`, `PAYMENT_GATEWAY_SECRET`, `PAYMENT_GATEWAY_WEBHOOK_SECRET`) and read through `config('services.payment_gateway')`.
@@ -104,6 +116,16 @@ Existing automated tests: 62 passed, 1 skipped, 235 assertions.
   - Verified on the Task 1 code with PHP 8.6.0 and an isolated SQLite test database: 10 return-page cases passed (88 assertions); full suite 72 passed, 1 skipped (323 assertions).
   - These tests create saved payment records directly; gateway webhook processing is covered by the later tasks.
 
+## Online checkout tests
+File: tests/Feature/Payments/OnlineCheckoutTest.php
+
+Uses Http::fake() to simulate gateway responses.
+Checks that online checkout creates a pending payment with the correct amount.
+Checks the gateway request, saved checkout reference and URL, and customer redirect.
+Checks that a gateway error leaves the order and payment pending.
+
+Run: php artisan test --filter=OnlineCheckoutTest
+
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
@@ -112,3 +134,5 @@ Existing automated tests: 62 passed, 1 skipped, 235 assertions.
 | 2026-12-11 | Add automated webhook signature tests | #63 | RANDOLPH MENDOZA |
 | 2026-12-10 | Add authenticated payment return pages with ownership checks | #56 | Renzon Alsaybar |
 | 2026-12-11 | Add return-page feature tests and complete group account details | #56 | Renzon Alsaybar |
+| 2026-12-11 | Implement one-time webhook payment processing | #84 | MARWIN ROXAS |
+| 2026-12-11 | Add online checkout feature tests using Http::fake() | #86 | DAN MAR CHERRUBIN REYES |
