@@ -69,4 +69,4 @@ None yet.
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-12 | Add Blade Mailable (`OrderNotificationMail`), `order_placed`/`payment_confirmed`/`order_cancelled` views & listeners, and feature tests | TBD | 03Samaniego |
+| 2026-12-12 | Add Blade Mailable (`OrderNotificationMail`), `order_placed`/`payment_confirmed`/`order_cancelled` views & listeners, and feature tests | #90 | 03Samaniego |
