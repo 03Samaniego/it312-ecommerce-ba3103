@@ -62,10 +62,10 @@ None yet.
 ## Setup and testing
 - Seed shipping rates: `php artisan db:seed --class=ShippingRateSeeder` (seeds `Batangas`, `Cavite`, `Laguna`, `Metro Manila`, plus region fallback rates; `@6MrRobot9` to uncomment `ShippingRateSeeder` in `database/seeders/DatabaseSeeder.php` line 70).
 - Manual test: checkout with a `Batangas` address applies ₱80.00 shipping and creates a `preparing` row in `shipments`; checkout without an address falls back to ₱150.00.
-- Automated tests: `php artisan test --filter=Tests\\Feature\\Shipping` (11 passed) and full suite `php artisan test` (259 passed, 1 skipped, 1,699 assertions).
+- Automated tests: `php artisan test --filter=Tests\\Feature\\Shipping` (11 passed) and full suite `php artisan test` (268 passed, 1 skipped, 1,742 assertions).
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-12 | Implemented `ShippingService::getShippingFee()` (province → region → ₱150 fallback), idempotent `ShippingRateSeeder`, idempotent `CreateShipment` listener, and feature tests (Issues #27, #28). | TBD | @IVANNN2121 |
+| 2026-12-12 | Implemented `ShippingService::getShippingFee()` (province → region → ₱150 fallback), idempotent `ShippingRateSeeder`, idempotent `CreateShipment` listener, and feature tests (Issues #27, #28). | #93 | @IVANNN2121 |
