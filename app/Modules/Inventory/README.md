@@ -84,4 +84,4 @@ The low-stock threshold is a setting, not a column: `config('inventory.low_stock
 | | Starter code from instructor | — | Instructor |
 | 2026-12-11 | Completed stock restoration, low-stock alerts, admin restocking, and feature tests; feature tests passed (66 passed, 1 skipped). | #60 | @mellowchi |
 | 2026-12-11 | Added admin-only per-product stock history and feature tests ([issue #88](https://github.com/batstateu-arasof-cics/it312-ecommerce-ba3103/issues/88)); 248 tests passed, 1 skipped. | — | @gitty-tine |
-| 2026-12-12 | Added admin-only stock corrections with required explanations and adjustment movements ([issue #95](https://github.com/batstateu-arasof-cics/it312-ecommerce-ba3103/issues/95)). | Pending | @kylevillajin |
+| 2026-12-12 | Added admin-only stock corrections with required explanations and adjustment movements ([issue #95](https://github.com/batstateu-arasof-cics/it312-ecommerce-ba3103/issues/95)). | #98 | @kylevillajin |
