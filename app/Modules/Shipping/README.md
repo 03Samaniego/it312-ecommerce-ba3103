@@ -71,4 +71,4 @@ Shipping fees by province or region, a shipment record per order (courier, track
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-12 | Add admin shipment dispatch & customer tracking page | TBD | vienjaeco2 |
+| 2026-12-12 | Add admin shipment dispatch & customer tracking page | #91 | vienjaeco2 |
