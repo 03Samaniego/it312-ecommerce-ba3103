@@ -27,8 +27,8 @@ Shipping fees by province or region, a shipment record per order (courier, track
 **Your work: Must items (graded)**
 - [ ] 1. Fee lookup by province, then region, then default; seeder with at least 4 provinces
 - [ ] 2. `CreateShipment` listener body: one `preparing` shipment per order
-- [ ] 3. Admin shipments list: enter courier and tracking number, mark shipped, fire `OrderShipped`
-- [ ] 4. Customer tracking page (`/orders/{order}/tracking`), owner only + feature tests
+- [x] 3. Admin shipments list: enter courier and tracking number, mark shipped, fire `OrderShipped`
+- [x] 4. Customer tracking page (`/orders/{order}/tracking`), owner only + feature tests
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Admin page to manage shipping rates
@@ -41,7 +41,7 @@ Shipping fees by province or region, a shipment record per order (courier, track
 | `getTracking` | `int $orderId` | `?Shipment` | Done |
 
 ## Events
-- Fires: `OrderShipped` (to do)
+- Fires: `OrderShipped` (dispatched by `AdminShipmentController::ship`)
 - Listens to: `OrderPlaced` → `CreateShipment`
 
 ## Dependencies used
@@ -57,13 +57,18 @@ Shipping fees by province or region, a shipment record per order (courier, track
 | `shipments` | order_id (unique), courier, tracking_number, status, shipped_at, delivered_at | same file |
 
 ## Routes
-None yet.
+| Method | URI | Name | Middleware | Action |
+| --- | --- | --- | --- | --- |
+| `GET` | `/orders/{order}/tracking` | `shipping.tracking` | `auth` | `TrackingController@show` |
+| `GET` | `/admin/shipments` | `admin.shipments.index` | `auth`, `admin` | `AdminShipmentController@index` |
+| `POST` | `/admin/shipments/{shipment}/ship` | `admin.shipments.ship` | `auth`, `admin` | `AdminShipmentController@ship` |
 
 ## Setup and testing
-- Manual test: checkout shows ₱150 shipping
-- Automated tests:
+- Manual test: checkout shows ₱150 shipping; admin visits `/admin/shipments` to dispatch with courier & tracking number; customer views `/orders/{order}/tracking`
+- Automated tests: `php artisan test tests/Feature/Shipping/AdminShipmentAndTrackingTest.php` (9 tests: admin access/validation/dispatch, `OrderShipped` & `Order::SHIPPED` transition, duplicate/cancelled guards, owner-only customer tracking)
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-12 | Add admin shipment dispatch & customer tracking page | TBD | vienjaeco2 |
