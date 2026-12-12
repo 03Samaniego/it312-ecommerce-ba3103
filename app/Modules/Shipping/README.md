@@ -8,8 +8,8 @@
 ## Team — Group 9
 | | |
 | --- | --- |
-| Group GitHub account | _not set yet: add it in your first PR_ |
-| Members | 4 (names are in the class tracker) |
+| Group GitHub account | @IVANNN2121 (Group 9) |
+| Members | 4 (@03Samaniego, @KyrusEsguerra22-creator, @IVANNN2121, @vienjaeco2) |
 
 ## Scope
 Shipping fees by province or region, a shipment record per order (courier, tracking number, status), the admin "mark as shipped" step, and the customer tracking page.
@@ -25,8 +25,8 @@ Shipping fees by province or region, a shipment record per order (courier, track
 > - [x] `CreateShipment` listener registered on `OrderPlaced`
 
 **Your work: Must items (graded)**
-- [ ] 1. Fee lookup by province, then region, then default; seeder with at least 4 provinces
-- [ ] 2. `CreateShipment` listener body: one `preparing` shipment per order
+- [x] 1. Fee lookup by province, then region, then default; seeder with at least 4 provinces
+- [x] 2. `CreateShipment` listener body: one `preparing` shipment per order
 - [x] 3. Admin shipments list: enter courier and tracking number, mark shipped, fire `OrderShipped`
 - [x] 4. Customer tracking page (`/orders/{order}/tracking`), owner only + feature tests
 
@@ -37,7 +37,7 @@ Shipping fees by province or region, a shipment record per order (courier, track
 ## Interface provided — `App\Contracts\ShippingServiceInterface`
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
-| `getShippingFee` | `?Address $address` | `float` | Flat fee only |
+| `getShippingFee` | `?Address $address` | `float` | Done (`province` → `region` → `DEFAULT_FEE` ₱150) |
 | `getTracking` | `int $orderId` | `?Shipment` | Done |
 
 ## Events
@@ -64,11 +64,13 @@ Shipping fees by province or region, a shipment record per order (courier, track
 | `POST` | `/admin/shipments/{shipment}/ship` | `admin.shipments.ship` | `auth`, `admin` | `AdminShipmentController@ship` |
 
 ## Setup and testing
-- Manual test: checkout shows ₱150 shipping; admin visits `/admin/shipments` to dispatch with courier & tracking number; customer views `/orders/{order}/tracking`
-- Automated tests: `php artisan test tests/Feature/Shipping/AdminShipmentAndTrackingTest.php` (9 tests: admin access/validation/dispatch, `OrderShipped` & `Order::SHIPPED` transition, duplicate/cancelled guards, owner-only customer tracking)
+- Seed shipping rates: `php artisan db:seed --class=ShippingRateSeeder` (seeds `Batangas`, `Cavite`, `Laguna`, `Metro Manila`, plus region fallback rates; `@6MrRobot9` to uncomment `ShippingRateSeeder` in `database/seeders/DatabaseSeeder.php` line 70).
+- Manual test: checkout with a `Batangas` address applies ₱80.00 shipping and creates a `preparing` row in `shipments` (fallback ₱150.00 without address); admin visits `/admin/shipments` to dispatch with courier & tracking number; customer views `/orders/{order}/tracking`.
+- Automated tests: `php artisan test tests/Feature/Shipping` (`ShippingFeeLookupTest`, `CreateShipmentTest`, `AdminShipmentAndTrackingTest`).
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
-| 2026-12-12 | Add admin shipment dispatch & customer tracking page | #91 | vienjaeco2 |
+| 2026-12-12 | Implemented `ShippingService::getShippingFee()` (province → region → ₱150 fallback), idempotent `ShippingRateSeeder`, idempotent `CreateShipment` listener, and feature tests (Issues #27, #28). | #93 | @IVANNN2121 |
+| 2026-12-12 | Add admin shipment dispatch & customer tracking page | #91 | @vienjaeco2 |
